@@ -1,0 +1,15 @@
+const request=require('supertest'),fs=require('fs'),{newDb}=require('pg-mem'),createApp=require('./server'),deck=require('./deck.json');
+test('accounts, saving and privacy',async()=>{const mem=newDb();mem.public.none(fs.readFileSync('schema.sql','utf8'));
+ const {Pool}=mem.adapters.createPg(),pool=new Pool();for(const[i,c]of deck.entries())await pool.query('INSERT INTO tarot_cards VALUES($1,$2,$3,$4)',[i,...c]);
+ const app=createApp(pool,'test'),a=request.agent(app),b=request.agent(app);
+ await request(app).get('/api/readings').expect(401);
+ await a.post('/api/auth/register').send({email:'a@x.com',password:'password1'}).expect(200);
+ await b.post('/api/auth/register').send({email:'b@x.com',password:'password2'}).expect(200);
+ const {body}=await a.post('/api/readings').send({question:'Q',reversed:true}).expect(201);
+ expect(new Set(body.cards.map(c=>c.n)).size).toBe(3);
+ expect((await a.get('/api/readings')).body[0].cards).toHaveLength(3);
+ expect((await b.get('/api/readings')).body).toEqual([]);
+ await b.delete('/api/readings/'+body.id).expect(404);
+ await a.put(`/api/readings/${body.id}/journal`).send({note:'hi'}).expect(200);
+ await a.delete('/api/readings/'+body.id).expect(200);
+},20000);

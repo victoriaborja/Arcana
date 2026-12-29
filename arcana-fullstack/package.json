@@ -1,0 +1,1 @@
+{"name":"arcana","private":true,"scripts":{"start":"node start.js","test":"jest"},"dependencies":{"bcryptjs":"^2.4.3","cookie-parser":"^1.4.7","express":"^4.21.2","jsonwebtoken":"^9.0.2","pg":"^8.13.1"},"devDependencies":{"jest":"^29.7.0","supertest":"^7.0.0","pg-mem":"^3.0.5"}}
